@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Stopwatch</title>
+
+    <style>
+   
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        
+        body {
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+      
+        .stopwatch-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+     
+        .display {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 30px;
+            font-variant-numeric: tabular-nums; 
+            letter-spacing: 2px;
+        }
+
+       
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap; 
+        }
+
+        
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #ffffff;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+       
+        #startBtn { background-color: #10b981; } 
+        #startBtn:hover { background-color: #059669; }
+
+        #pauseBtn { background-color: #f59e0b; }
+        #pauseBtn:hover { background-color: #d97706; }
+
+        #lapBtn { background-color: #3b82f6; }
+        #lapBtn:hover { background-color: #2563eb; }
+
+        #resetBtn { background-color: #ef4444; } 
+        #resetBtn:hover { background-color: #dc2626; }
+
+   
+        button:disabled {
+            background-color: #d1d5db !important;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+      
+        .laps-container {
+            border-top: 2px solid #e5e7eb;
+            padding-top: 20px;
+            text-align: left;
+            max-height: 250px;
+            overflow-y: auto; 
+        }
+
+        .laps-container h3 {
+            color: #4b5563;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        #lapsList {
+            list-style: none;
+        }
+
+        .lap-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background-color: #f9fafb;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #374151;
+            border: 1px solid #f3f4f6;
+        }
+
+   
+        @media (max-width: 400px) {
+            .display {
+                font-size: 2.2rem;
+            }
+            button {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+  
+    <div class="stopwatch-container">
+        <!-- The time display -->
+        <div class="display" id="display">00:00:00:000</div>
+
+     
+        <div class="controls">
+            <button id="startBtn">Start</button>
+            <button id="pauseBtn" disabled>Pause</button>
+            <button id="lapBtn" disabled>Lap</button>
+            <button id="resetBtn">Reset</button>
+        </div>
+
+        <div class="laps-container">
+            <h3>Lap Records</h3>
+            <ul id="lapsList">
+              
+            </ul>
+        </div>
+    </div>
+
+   
+    <script>
+      
+        let startTime;         
+        let elapsedTime = 0; 
+        let timerInterval;    
+        let lapCounter = 1;   
+
+   
+        const displayElement = document.getElementById("display");
+        const startBtn = document.getElementById("startBtn");
+        const pauseBtn = document.getElementById("pauseBtn");
+        const lapBtn = document.getElementById("lapBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const lapsList = document.getElementById("lapsList");
+
+      
+        function formatTime(timeInMs) {
+           
+            let date = new Date(timeInMs);
+            let h = Math.floor(timeInMs / 3600000);
+            let m = Math.floor((timeInMs % 3600000) / 60000);
+            let s = Math.floor((timeInMs % 60000) / 1000);
+            let ms = timeInMs % 1000;
+
+       
+            let formattedH = h.toString().padStart(2, "0");
+            let formattedM = m.toString().padStart(2, "0");
+            let formattedS = s.toString().padStart(2, "0");
+            let formattedMs = ms.toString().padStart(3, "0");
+
+            return `${formattedH}:${formattedM}:${formattedS}:${formattedMs}`;
+        }
+
+        
+        function printTime() {
+            displayElement.textContent = formatTime(elapsedTime);
+        }
+
+  
+        function start() {
+           
+            startTime = Date.now() - elapsedTime;
+            
+           
+            timerInterval = setInterval(function () {
+                elapsedTime = Date.now() - startTime;
+                printTime();
+            }, 10);
+
+        
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            lapBtn.disabled = false;
+        }
+
+       
+        function pause() {
+           
+            clearInterval(timerInterval);
+
+         
+            startBtn.disabled = false;
+            startBtn.textContent = "Resume";
+            pauseBtn.disabled = true;
+            lapBtn.disabled = true;
+        }
+
+        function reset() {
+            // Stop the timer
+            clearInterval(timerInterval);
+           
+            elapsedTime = 0;
+            lapCounter = 1;
+            
+            
+            printTime();
+            lapsList.innerHTML = ""; 
+
+          
+            startBtn.disabled = false;
+            startBtn.textContent = "Start";
+            pauseBtn.disabled = true;
+            lapBtn.disabled = true;
+        }
+
+
+        function recordLap() {
+            
+            let li = document.createElement("li");
+            li.classList.add("lap-item"); 
+
+          
+            li.innerHTML = `<span>Lap ${lapCounter}</span> <span>${formatTime(elapsedTime)}</span>`;
+            
+         
+            lapsList.prepend(li);
+            
+            lapCounter++; 
+        }
+
+     
+        startBtn.addEventListener("click", start);
+        pauseBtn.addEventListener("click", pause);
+        resetBtn.addEventListener("click", reset);
+        lapBtn.addEventListener("click", recordLap);
+
+    </script>
+</body>
+</html>
